@@ -221,7 +221,7 @@ class StoryCard extends StatelessWidget {
             HugeIcon(icon: HugeIcons.strokeRoundedComment01, color: AppColors.accentColor, size: 22),
             const SizedBox(width: 5),
             Text(
-              story.kids?.length.toString() ?? "0",
+              story.descendants.toString() ?? "0",
               style: AppTextStyles.cardStatsTextStyle,
             ),
             const SizedBox(width: 20),

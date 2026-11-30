@@ -42,4 +42,19 @@ class AppTextStyles {
     fontSize: 16,
     fontFamily: 'ChakraPetch',
   );
+  static final commentAuthorTextStyle = TextStyle(
+    color: AppColors.primaryColor,
+    fontSize: 18,
+    fontFamily: 'ChakraPetch',
+  );
+  static final commentTimeTextStyle = TextStyle(
+    color: AppColors.secondaryColor,
+    fontSize: 18,
+    fontFamily: 'ChakraPetch',
+  );
+  static final commentContentTextStyle = TextStyle(
+    color: AppColors.textColor,
+    fontSize: 16,
+    fontFamily: 'ChakraPetch',
+  );
 }

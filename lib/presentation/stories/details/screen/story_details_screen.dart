@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_html/flutter_html.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:hugeicons/hugeicons.dart';
 import 'package:story_stack/di.dart';
+import 'package:story_stack/domain/entity/comment.dart';
 import 'package:story_stack/domain/entity/story.dart';
 import 'package:story_stack/presentation/core/style/colors.dart';
 import 'package:story_stack/presentation/core/style/text_styles.dart';
@@ -57,7 +59,6 @@ class StoryDetailsScreen extends ConsumerWidget {
               const SizedBox(height: 10),
               Divider(),
               CommentList(state: state),
-              Spacer(),
               if (story.url != null)
                 PrimaryActionButton(
                   label: 'Open full story',
@@ -95,12 +96,44 @@ class CommentList extends StatelessWidget {
         EmptyState() => Center(child: Text('Empty...')),
         LoadedState(commentList: final comments) => ListView.separated(
           itemCount: comments.length,
-          itemBuilder: (context, index) => Text(comments[index].author, style: AppTextStyles.cardTitleTextStyle),
+          itemBuilder: (context, index) => CommentThread(comment: comments[index]),
           separatorBuilder: (_, _) => const SizedBox(height: 10),
         ),
         ErrorLoadingMoreState() => Center(child: Text('Error Loading more...')),
         ErrorState() => Center(child: Text('Error')),
       },
+    );
+  }
+}
+
+class CommentThread extends StatelessWidget {
+  final Comment comment;
+
+  const CommentThread({super.key, required this.comment});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Row(
+          mainAxisAlignment: .start,
+          children: [
+            Text(comment.author, style: AppTextStyles.commentAuthorTextStyle),
+            Text(" | ", style: AppTextStyles.commentTimeTextStyle),
+            Text(comment.time.toTimePassed(), style: AppTextStyles.commentTimeTextStyle),
+          ],
+        ),
+        Html(
+          data: comment.text,
+          style: {
+            "body": Style(
+              color: AppColors.textColor,
+              fontFamily: "ChakraPetch",
+              fontSize: FontSize(16),
+            ),
+          },
+        ),
+      ],
     );
   }
 }

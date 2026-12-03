@@ -14,9 +14,7 @@ class CommentRepositoryImpl implements CommentRepository {
   final int _pageSize = 10;
 
   @override
-  Future<Result<List<Comment>>> getComments(List<int>? commentIdList, int page) async {
-    if (commentIdList == null) return Result.ok([]);
-
+  Future<Result<List<Comment>>> getComments(int page) async {
     final nextCommentsToFetch = _getNextPageIds(page);
     if (nextCommentsToFetch.isEmpty) return Result.ok([]);
 

@@ -14,8 +14,10 @@ class EmptyState extends CommentListState {}
 
 class LoadedState extends CommentListState {
   final List<Comment> commentList;
+  int currentPage = 0;
+  bool hasMore = false;
 
-  LoadedState(this.commentList);
+  LoadedState(this.commentList, this.currentPage, this.hasMore);
 }
 
 class ErrorLoadingMoreState extends CommentListState {

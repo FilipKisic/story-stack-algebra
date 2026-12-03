@@ -185,6 +185,12 @@ class _LoadedStateWidgetState extends ConsumerState<LoadedStateWidget> {
       ],
     );
   }
+
+  @override
+  void dispose() {
+    _scrollController.dispose();
+    super.dispose();
+  }
 }
 
 class StoryCard extends StatelessWidget {
@@ -221,7 +227,7 @@ class StoryCard extends StatelessWidget {
             HugeIcon(icon: HugeIcons.strokeRoundedComment01, color: AppColors.accentColor, size: 22),
             const SizedBox(width: 5),
             Text(
-              story.descendants.toString() ?? "0",
+              story.descendants.toString(),
               style: AppTextStyles.cardStatsTextStyle,
             ),
             const SizedBox(width: 20),

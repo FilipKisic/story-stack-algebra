@@ -8,6 +8,7 @@ import 'package:story_stack/domain/entity/story.dart';
 import 'package:story_stack/presentation/core/style/colors.dart';
 import 'package:story_stack/presentation/core/style/text_styles.dart';
 import 'package:story_stack/presentation/stories/details/controller/state/comment_list_state.dart';
+import 'package:story_stack/presentation/stories/details/widget/comment_list.dart';
 import 'package:story_stack/presentation/stories/details/widget/primary_action_button.dart';
 import 'package:story_stack/utils.dart';
 import 'package:url_launcher/url_launcher.dart';
@@ -58,7 +59,7 @@ class StoryDetailsScreen extends ConsumerWidget {
               ),
               const SizedBox(height: 10),
               Divider(),
-              CommentList(state: state),
+              CommentListPlaceholder(state: state),
               if (story.url != null)
                 PrimaryActionButton(
                   label: 'Open full story',
@@ -82,10 +83,10 @@ class StoryDetailsScreen extends ConsumerWidget {
   }
 }
 
-class CommentList extends StatelessWidget {
+class CommentListPlaceholder extends StatelessWidget {
   final CommentListState state;
 
-  const CommentList({super.key, required this.state});
+  const CommentListPlaceholder({super.key, required this.state});
 
   @override
   Widget build(BuildContext context) {
@@ -94,11 +95,7 @@ class CommentList extends StatelessWidget {
         LoadingState() => Center(child: CircularProgressIndicator()),
         LoadingMoreState() => Center(child: Text('Loading more...')),
         EmptyState() => Center(child: Text('Empty...')),
-        LoadedState(commentList: final comments) => ListView.separated(
-          itemCount: comments.length,
-          itemBuilder: (context, index) => CommentThread(comment: comments[index]),
-          separatorBuilder: (_, _) => const SizedBox(height: 10),
-        ),
+        LoadedState(commentList: final comments) => CommentList(comments: comments),
         ErrorLoadingMoreState() => Center(child: Text('Error Loading more...')),
         ErrorState() => Center(child: Text('Error')),
       },
@@ -133,7 +130,48 @@ class CommentThread extends StatelessWidget {
             ),
           },
         ),
+        if (comment.replies != null && comment.replies!.isNotEmpty)
+          Padding(
+            padding: const .only(left: 10),
+            child: ListView.separated(
+              itemCount: comment.replies!.length,
+              separatorBuilder: (context, index) => const SizedBox(height: 5),
+              itemBuilder: (context, index) => Container(
+                padding: const .only(left: 7),
+                decoration: BoxDecoration(
+                  border: Border(
+                    left: BorderSide(
+                      color: AppColors.threadIndicatorColor,
+                      width: 1,
+                    ),
+                  ),
+                ),
+                child: CommentThread(comment: comment.replies![index]),
+              ),
+              shrinkWrap: true,
+              physics: NeverScrollableScrollPhysics(),
+            ),
+          ),
       ],
     );
   }
+}
+
+class ThreadIndicator extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final linePaint = Paint()
+      ..color = Colors.orange
+      ..strokeWidth = 8.0
+      ..strokeCap = StrokeCap.round;
+
+    canvas.drawLine(
+      Offset(50, size.height * 0.7),
+      Offset(size.width - 50, size.height * 0.7),
+      linePaint,
+    );
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

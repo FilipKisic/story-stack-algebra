@@ -7,24 +7,20 @@ extension DateTimeFormatter on int {
   }
 
   String toTimePassed() {
-    final currentTime = DateTime.now().millisecondsSinceEpoch;
+    final currentTime = DateTime.now();
     final commentDateTime = DateTime.fromMillisecondsSinceEpoch(this * 1000);
-    final passedTime = currentTime - (this * 1000); // this -> comment.time
-    final passedDateTime = DateTime.fromMillisecondsSinceEpoch(passedTime);
-    print("passedTime: $passedTime");
-    print("passedDateTime: ${passedDateTime.toIso8601String()}");
 
-    if (passedDateTime.hour < 24) {
-      return "${commentDateTime.hour.toString()}h";
+    final passedTime = currentTime.difference(commentDateTime);
+
+    if (passedTime.inSeconds < 60) {
+      return "now";
     }
-    if (passedDateTime.day < 7) {
-      return "${commentDateTime.day.toString()}d";
+    if (passedTime.inMinutes < 60) {
+      return "${passedTime.inMinutes}m";
     }
-    if (passedDateTime.month < 30) {
-      return "${commentDateTime.day.toString()}d";
+    if (passedTime.inHours < 24) {
+      return "${passedTime.inHours}h";
     }
-    return "";
-    // if (time passed < 30d) show months
-    // if (time passed < 365d) show years
+    return "${passedTime.inDays}d";
   }
 }

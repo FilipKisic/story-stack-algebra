@@ -23,13 +23,38 @@ class CommentListController extends Notifier<CommentListState> {
     }
     _repository.cacheTopLevelComments(commentIdList);
 
-    final result = await _repository.getComments(commentIdList, 0);
+    final result = await _repository.getComments(0);
 
     switch (result) {
       case Ok<List<Comment>>():
-        state = result.value.isEmpty ? EmptyState() : LoadedState(result.value);
+        final hasMore = _repository.hasMoreComments(0);
+        state = result.value.isEmpty ? EmptyState() : LoadedState(result.value, 1, hasMore);
       case Error<List<Comment>>():
         state = ErrorState(result.error.toString());
+    }
+  }
+
+  void getNextPage() async {
+    if (state is! LoadedState) return;
+
+    final currentComments = (state as LoadedState).commentList;
+    var currentPage = (state as LoadedState).currentPage;
+    final hasMore = (state as LoadedState).hasMore;
+
+    if (!hasMore) return;
+
+    state = LoadingMoreState(currentComments);
+
+    final result = await _repository.getComments(currentPage);
+
+    switch (result) {
+      case Ok<List<Comment>>():
+        currentComments.addAll(result.value);
+        ++currentPage;
+        final hasMore = _repository.hasMoreComments(currentPage);
+        state = LoadedState(currentComments, currentPage, hasMore);
+      case Error<List<Comment>>():
+        state = ErrorLoadingMoreState(currentComments, "There was an error.");
     }
   }
 }

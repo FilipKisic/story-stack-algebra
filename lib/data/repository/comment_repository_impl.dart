@@ -34,7 +34,10 @@ class CommentRepositoryImpl implements CommentRepository {
   }
 
   @override
-  void cacheTopLevelComments(List<int> kids) => commentList.addAll(kids);
+  void cacheTopLevelComments(List<int> kids) {
+    commentList.clear();
+    commentList.addAll(kids);
+  }
 
   Future<List<Comment>> getCommentsFromList(List<int> commentIdList) async {
     final List<Comment> commentList = [];

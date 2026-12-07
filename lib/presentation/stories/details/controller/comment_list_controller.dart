@@ -50,8 +50,8 @@ class CommentListController extends Notifier<CommentListState> {
     switch (result) {
       case Ok<List<Comment>>():
         currentComments.addAll(result.value);
-        ++currentPage;
         final hasMore = _repository.hasMoreComments(currentPage);
+        currentPage++;
         state = LoadedState(currentComments, currentPage, hasMore);
       case Error<List<Comment>>():
         state = ErrorLoadingMoreState(currentComments, "There was an error.");

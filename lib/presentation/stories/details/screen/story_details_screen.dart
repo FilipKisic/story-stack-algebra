@@ -93,10 +93,10 @@ class CommentListPlaceholder extends StatelessWidget {
     return Expanded(
       child: switch (state) {
         LoadingState() => Center(child: CircularProgressIndicator()),
-        LoadingMoreState() => Center(child: Text('Loading more...')),
+        LoadingMoreState(commentList: final comments) => CommentList(comments: comments, status: .loading),
         EmptyState() => Center(child: Text('Empty...')),
-        LoadedState(commentList: final comments) => CommentList(comments: comments),
-        ErrorLoadingMoreState() => Center(child: Text('Error Loading more...')),
+        LoadedState(commentList: final comments) => CommentList(comments: comments, status: .success),
+        ErrorLoadingMoreState(commentList: final comments) => CommentList(comments: comments, status: .error),
         ErrorState() => Center(child: Text('Error')),
       },
     );
